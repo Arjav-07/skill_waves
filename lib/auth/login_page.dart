@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
+import 'package:skill_waves/auth/google/google_sign_in.dart';
 import 'package:skill_waves/utils/routes.dart';
+
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,6 +18,7 @@ class _LoginPageState extends State<LoginPage> {
   bool isLoading = false;
   bool obscure = true;
 
+  // Email/Password login
   Future<void> _login() async {
     if (emailController.text.trim().isEmpty || passwordController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -41,6 +45,24 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  // Google Sign-In
+  Future<void> _googleLogin() async {
+    final provider = Provider.of<GoogleSignInProvider>(context, listen: false);
+    setState(() => isLoading = true);
+    try {
+      await provider.googleLogin();
+      if (!mounted) return;
+      setState(() => isLoading = false);
+      Navigator.pushReplacementNamed(context, MyRoutes.homeRoute);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Google Sign-In failed: $e")),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -59,7 +81,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 40),
 
-              // Email
+              // Email field
               _field(
                 controller: emailController,
                 label: "Email",
@@ -68,7 +90,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 20),
 
-              // Password
+              // Password field
               _field(
                 controller: passwordController,
                 label: "Password",
@@ -81,7 +103,37 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 28),
 
-              // Login button
+
+
+
+              // ✅ Google Sign-In Button
+              SizedBox(
+  width: double.infinity,
+  child: ElevatedButton.icon(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: Colors.white,
+      foregroundColor: Colors.black,
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+    // 🔹 Replace the red icon with Google logo
+    icon: Image.asset(
+      'assets/images/google_logo.png',
+      height: 24, // adjust height to match text
+    ),
+    label: const Text(
+      "Sign in with Google",
+      style: TextStyle(fontSize: 16),
+    ),
+    onPressed: isLoading ? null : _googleLogin,
+  ),
+),
+
+
+
+              const SizedBox(height: 16),
+
+              // Login Button
               SizedBox(
                 width: double.infinity,
                 height: 55,
@@ -100,12 +152,16 @@ class _LoginPageState extends State<LoginPage> {
                       : const Text("Login", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                 ),
               ),
+
               const SizedBox(height: 18),
 
+              // Forgot Password
               TextButton(
                 onPressed: () => Navigator.pushNamed(context, MyRoutes.forgotPasswordRoute),
                 child: const Text("Forgot Password?", style: TextStyle(color: Colors.white70)),
               ),
+
+              // Sign Up link
               TextButton(
                 onPressed: () => Navigator.pushNamed(context, MyRoutes.signUpRoute),
                 child: const Text("Don't have an account? Sign Up", style: TextStyle(color: Colors.white70)),
@@ -127,8 +183,8 @@ class _LoginPageState extends State<LoginPage> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B), // Dark slate background
-        border: Border.all(color: const Color(0xFF374151), width: 1), // Subtle border
+        color: const Color(0xFF1E293B),
+        border: Border.all(color: const Color(0xFF374151), width: 1),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -152,18 +208,9 @@ class _LoginPageState extends State<LoginPage> {
             child: Icon(icon, color: Colors.white70, size: 20),
           ),
           suffixIcon: trailing,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF6366F1), width: 2),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6366F1), width: 2)),
           filled: true,
           fillColor: Colors.transparent,
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
@@ -173,10 +220,3 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
-
-
-
-
-
-
-

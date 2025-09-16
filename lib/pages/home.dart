@@ -1,9 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:skill_waves/auth/google/sign_up_widget.dart';
 import 'package:skill_waves/models/chatbot.dart';
 import 'package:skill_waves/pages/internship.dart';
 import 'package:skill_waves/pages/profile.dart';
-import 'package:skill_waves/pages/skills.dart';// Make sure this import is correct
+import 'package:skill_waves/pages/skill_page/skills.dart'; // check this import path
 import 'package:skill_waves/widget/app_drawer.dart';
 import 'package:skill_waves/widget/nav_bar.dart';
 
@@ -56,7 +58,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       _buildHomeContent(),
       const InternshipPage(),
       const SkillPage(),
-      ChatBotPage(isFullScreen: false), // Embedded chatbot
+      ChatBotPage(isFullScreen: false),
       const ProfilePage(),
     ];
   }
@@ -77,35 +79,54 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: const Color(0xFF0F0F23),
-      drawer: const AppDrawer(),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // Main content area with padding for navbar
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16), // Space for nav bar
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 400),
-                child: _pages[_currentIndex],
-              ),
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        // Loading indicator
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        // If not logged in, show SignUpWidget
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            body: SignUpWidget(),
+          );
+        }
+
+        // If logged in, show full HomePage UI
+        return Scaffold(
+          key: _scaffoldKey,
+          backgroundColor: const Color(0xFF0F0F23),
+          drawer: const AppDrawer(),
+          body: SafeArea(
+            child: Stack(
+              children: [
+                // Main content area
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16), // space for nav bar
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    child: _pages[_currentIndex],
+                  ),
+                ),
+                // Navbar at bottom
+                Positioned(
+                  bottom: 16,
+                  left: 16,
+                  right: 16,
+                  child: NavBar(
+                    currentIndex: _currentIndex,
+                    onItemTapped: _onNavItemTapped,
+                  ),
+                ),
+              ],
             ),
-            
-            // Navbar positioned at bottom
-            Positioned(
-              bottom: 16,
-              left: 16,
-              right: 16,
-              child: NavBar(
-                currentIndex: _currentIndex,
-                onItemTapped: _onNavItemTapped,
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -265,7 +286,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 end: Alignment.bottomRight,
               ),
               onTap: () {
-                // Navigate to full-screen chatbot
                 Navigator.push(
                   context,
                   MaterialPageRoute(

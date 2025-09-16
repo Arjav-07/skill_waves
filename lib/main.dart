@@ -1,18 +1,21 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:provider/provider.dart';
+import 'package:skill_waves/auth/google/google_sign_in.dart';
 import 'package:skill_waves/models/chatbot.dart';
-import 'package:skill_waves/pages/helpsupport.dart';
-import 'package:skill_waves/pages/profileupdate.dart';
+import 'package:skill_waves/pages/setting/helpsupport.dart';
+import 'package:skill_waves/pages/setting/profileupdate.dart';
 import 'firebase_options.dart';
 
-import 'package:skill_waves/pages/login_page.dart';
-import 'package:skill_waves/pages/signup.dart';
-import 'package:skill_waves/pages/forgotpassword.dart';
+import 'package:skill_waves/auth/login_page.dart';
+import 'package:skill_waves/auth/signup.dart';
+import 'package:skill_waves/auth/forgotpassword.dart';
 import 'package:skill_waves/pages/home.dart';
 import 'package:skill_waves/pages/internship.dart';
 import 'package:skill_waves/pages/profile.dart';
-import 'package:skill_waves/pages/setting.dart';
-import 'package:skill_waves/pages/skills.dart';
+import 'package:skill_waves/pages/setting/setting.dart';
+import 'package:skill_waves/pages/skill_page/skills.dart';
 
 import 'package:skill_waves/utils/routes.dart';
 import 'package:skill_waves/widget/themes.dart';
@@ -36,40 +39,56 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: navigatorKey,
-      debugShowCheckedModeBanner: false,
-      title: 'Skill Waves',
-      themeMode: ThemeMode.dark,
-      theme: MyTheme.lightTheme(context),
-      darkTheme: MyTheme.darkTheme(context),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => GoogleSignInProvider()),
+        // add more providers here if needed
+      ],
+      child: MaterialApp(
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        title: 'Skill Waves',
+        themeMode: ThemeMode.dark,
+        theme: MyTheme.lightTheme(context),
+        darkTheme: MyTheme.darkTheme(context),
 
-      // You can change this later to a splash screen
-      initialRoute: MyRoutes.loginRoute, 
+        // ✅ Show LoginPage or HomePage based on auth state
+        home: StreamBuilder(
+          stream: FirebaseAuth.instance.authStateChanges(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasData) {
+              return const HomePage();
+            } else {
+              return const LoginPage();
+            }
+          },
+        ),
 
-      routes: {
-        MyRoutes.loginRoute: (context) => const LoginPage(),
-        MyRoutes.signUpRoute: (context) => const SignupPage(),
-        MyRoutes.forgotPasswordRoute: (context) => const ForgotPasswordPage(),
-        MyRoutes.homeRoute: (context) => const HomePage(),
-        MyRoutes.skillRoute: (context) => const SkillPage(),
-        MyRoutes.internshipRoute: (context) => const InternshipPage(),
-        MyRoutes.profileRoute: (context) => const ProfilePage(),
-        MyRoutes.settingsRoute: (context) => const SettingsPage(),
-        MyRoutes.helpSupportRoute: (context) => const HelpSupportPage(),
-        MyRoutes.updateProfileRoute: (context) => const UpdateProfilePage(),
-        MyRoutes.chatbotRoute: (context) => const ChatBotPage(),
+        routes: {
+          MyRoutes.loginRoute: (context) => const LoginPage(),
+          MyRoutes.signUpRoute: (context) => const SignupPage(),
+          MyRoutes.forgotPasswordRoute: (context) => const ForgotPasswordPage(),
+          MyRoutes.homeRoute: (context) => const HomePage(),
+          MyRoutes.skillRoute: (context) => const SkillPage(),
+          MyRoutes.internshipRoute: (context) => const InternshipPage(),
+          MyRoutes.profileRoute: (context) => const ProfilePage(),
+          MyRoutes.settingsRoute: (context) => const SettingsPage(),
+          MyRoutes.helpSupportRoute: (context) => const HelpSupportPage(),
+          MyRoutes.updateProfileRoute: (context) => const UpdateProfilePage(),
+          MyRoutes.chatbotRoute: (context) => const ChatBotPage(),
+        },
 
-      },
-
-      // Optional: handle undefined routes
-      onUnknownRoute: (settings) {
-        return MaterialPageRoute(
-          builder: (context) => const Scaffold(
-            body: Center(child: Text("404 - Page Not Found")),
-          ),
-        );
-      },
+        onUnknownRoute: (settings) {
+          return MaterialPageRoute(
+            builder: (context) => const Scaffold(
+              body: Center(child: Text("404 - Page Not Found")),
+            ),
+          );
+        },
+      ),
     );
   }
 }

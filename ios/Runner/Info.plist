@@ -45,5 +45,19 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+
+	<!-- 🔹 Added for Google Sign-In -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.561860638892-f8r0h1qmrdtj14mnbs679ntl908l1670</string>
+				<!-- replace above string with your REVERSED_CLIENT_ID -->
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

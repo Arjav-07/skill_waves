@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skill_waves/widget/app_drawer.dart';
-import 'package:skill_waves/pages/skill_detail_page.dart';
+import 'package:skill_waves/pages/skill_page/skill_detail_page.dart';
 
 class SkillPage extends StatefulWidget {
   const SkillPage({Key? key}) : super(key: key);
