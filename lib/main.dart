@@ -42,22 +42,26 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => GoogleSignInProvider()),
-        // add more providers here if needed
+        // Add more providers here if needed
       ],
       child: MaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
         title: 'Skill Waves',
-        themeMode: ThemeMode.dark,
+
+        // 🟢 Use your theme
         theme: MyTheme.lightTheme(context),
         darkTheme: MyTheme.darkTheme(context),
+        themeMode: ThemeMode.light, // 🔹 switches automatically
 
-        // ✅ Show LoginPage or HomePage based on auth state
-        home: StreamBuilder(
+        // ✅ Auth-state aware home
+        home: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
             }
             if (snapshot.hasData) {
               return const HomePage();

@@ -56,15 +56,12 @@ class _SignupPageState extends State<SignupPage> {
     }
   }
 
-  /// 🔹 Google sign up logic
   Future<void> _googleSignUp() async {
     try {
       setState(() => isLoading = true);
 
-      // Sign in with Google
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
       if (googleUser == null) {
-        // User canceled the sign-in
         setState(() => isLoading = false);
         return;
       }
@@ -72,13 +69,11 @@ class _SignupPageState extends State<SignupPage> {
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
 
-      // Create a new credential
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      // Sign in with Firebase
       await FirebaseAuth.instance.signInWithCredential(credential);
 
       if (!mounted) return;
@@ -101,13 +96,14 @@ class _SignupPageState extends State<SignupPage> {
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
       builder: (context, child) {
+        // Use theme color scheme for the date picker
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF6366F1),
-              onPrimary: Colors.white,
-              surface: Color(0xFF1E293B),
-              onSurface: Colors.white,
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+              primary: Theme.of(context).colorScheme.primary,
+              onPrimary: Theme.of(context).colorScheme.onPrimary,
+              surface: Theme.of(context).colorScheme.surface,
+              onSurface: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           child: child!,
@@ -130,18 +126,14 @@ class _SignupPageState extends State<SignupPage> {
     Widget? trailing,
     TextInputType? keyboardType,
   }) {
+    final colors = Theme.of(context).colorScheme;
+    final textColor = Theme.of(context).textTheme.bodyLarge?.color;
+
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
-        border: Border.all(color: const Color(0xFF374151), width: 1),
+        color: colors.surface,
+        border: Border.all(color: colors.secondary, width: 1),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          )
-        ],
       ),
       child: TextField(
         controller: controller,
@@ -149,16 +141,16 @@ class _SignupPageState extends State<SignupPage> {
         readOnly: readOnly,
         onTap: onTap,
         keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.white, fontSize: 16),
+        style: TextStyle(color: textColor, fontSize: 16),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: const TextStyle(color: Colors.white60, fontSize: 16),
-          floatingLabelStyle: const TextStyle(
-              color: Color(0xFF6366F1), fontSize: 14),
+          labelStyle: TextStyle(color: textColor?.withOpacity(0.7), fontSize: 16),
+          floatingLabelStyle:
+              TextStyle(color: colors.primary, fontSize: 14),
           prefixIcon: icon != null
               ? Padding(
                   padding: const EdgeInsets.only(left: 16, right: 12),
-                  child: Icon(icon, color: Colors.white70, size: 20),
+                  child: Icon(icon, color: textColor?.withOpacity(0.7), size: 20),
                 )
               : null,
           suffixIcon: trailing,
@@ -172,14 +164,13 @@ class _SignupPageState extends State<SignupPage> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide:
-                const BorderSide(color: Color(0xFF6366F1), width: 2),
+            borderSide: BorderSide(color: colors.primary, width: 2),
           ),
           filled: true,
           fillColor: Colors.transparent,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          hintStyle: const TextStyle(color: Colors.white38),
+          hintStyle: TextStyle(color: textColor?.withOpacity(0.4)),
         ),
       ),
     );
@@ -187,8 +178,11 @@ class _SignupPageState extends State<SignupPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textColor = Theme.of(context).textTheme.bodyLarge?.color;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: colors.background,
       body: Center(
         child: SingleChildScrollView(
           padding:
@@ -196,14 +190,14 @@ class _SignupPageState extends State<SignupPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.waves, size: 80, color: Colors.white),
+              Icon(Icons.waves, size: 80, color: colors.primary),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 "Create Account",
                 style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white),
+                    color: textColor),
               ),
               const SizedBox(height: 40),
 
@@ -255,7 +249,7 @@ class _SignupPageState extends State<SignupPage> {
                       setState(() => obscure = !obscure),
                   icon: Icon(
                     obscure ? Icons.visibility_off : Icons.visibility,
-                    color: Colors.white70,
+                    color: textColor?.withOpacity(0.7),
                   ),
                 ),
               ),
@@ -268,7 +262,8 @@ class _SignupPageState extends State<SignupPage> {
                 child: ElevatedButton(
                   onPressed: isLoading ? null : _signup,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
@@ -282,9 +277,7 @@ class _SignupPageState extends State<SignupPage> {
                       : const Text(
                           "Sign Up",
                           style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white),
+                              fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                 ),
               ),
@@ -298,14 +291,14 @@ class _SignupPageState extends State<SignupPage> {
                 child: ElevatedButton.icon(
                   onPressed: isLoading ? null : _googleSignUp,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.black,
+                    backgroundColor: colors.surface,
+                    foregroundColor: textColor,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   icon: Image.asset(
-                    'assets/images/google_logo.png', // Add logo to assets
+                    'assets/images/google_logo.png',
                     height: 24,
                   ),
                   label: const Text(
@@ -320,9 +313,9 @@ class _SignupPageState extends State<SignupPage> {
               TextButton(
                 onPressed: () =>
                     Navigator.pushNamed(context, MyRoutes.loginRoute),
-                child: const Text(
+                child: Text(
                   "Already have an account? Login",
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: textColor?.withOpacity(0.7)),
                 ),
               ),
             ],

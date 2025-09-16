@@ -47,44 +47,38 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     required String label,
     IconData? icon,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          )
-        ],
       ),
       child: TextField(
         controller: controller,
-        style: const TextStyle(color: Colors.black87, fontSize: 16),
+        style: TextStyle(color: colorScheme.onSurface, fontSize: 16),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: const TextStyle(color: Colors.black54, fontSize: 16),
-          floatingLabelStyle: const TextStyle(color: Color(0xFF4F46E5), fontSize: 14),
-          prefixIcon: Padding(
-            padding: const EdgeInsets.only(left: 16, right: 12),
-            child: Icon(icon, color: Colors.black54, size: 20),
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF4F46E5), width: 2),
-          ),
+          labelStyle: TextStyle(
+              color: colorScheme.onSurface.withOpacity(0.6), fontSize: 16),
+          floatingLabelStyle:
+              TextStyle(color: colorScheme.primary, fontSize: 14),
+          prefixIcon: icon != null
+              ? Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 12),
+                  child: Icon(icon,
+                      color: colorScheme.onSurface.withOpacity(0.7), size: 20),
+                )
+              : null,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
           filled: true,
           fillColor: Colors.transparent,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          hintStyle:
+              TextStyle(color: colorScheme.onSurface.withOpacity(0.38)),
         ),
       ),
     );
@@ -92,88 +86,83 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textColor = colorScheme.onBackground;
+
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.lock_reset, size: 80, color: Colors.white),
-                const SizedBox(height: 16),
-                const Text(
-                  "Forgot Password",
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+      backgroundColor: colorScheme.background,
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.lock_reset, size: 80, color: colorScheme.primary),
+              const SizedBox(height: 16),
+              Text(
+                "Forgot Password",
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: textColor,
                 ),
-                const SizedBox(height: 16),
-                const Text(
-                  "Enter your email to reset your password",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, color: Colors.white70),
-                ),
-                const SizedBox(height: 30),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                "Enter your email to reset your password",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, color: textColor.withOpacity(0.7)),
+              ),
+              const SizedBox(height: 30),
 
-                _buildTextField(
-                  controller: emailController,
-                  label: "Email",
-                  icon: Icons.email_outlined,
-                ),
-                const SizedBox(height: 24),
+              _buildTextField(
+                controller: emailController,
+                label: "Email",
+                icon: Icons.email_outlined,
+              ),
+              const SizedBox(height: 24),
 
-                SizedBox(
-                  width: double.infinity,
-                  height: 55,
-                  child: ElevatedButton(
-                    onPressed: isLoading ? null : _resetPassword,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF4F46E5),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: isLoading ? null : _resetPassword,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: isLoading
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Color(0xFF4F46E5),
-                            ),
-                          )
-                        : const Text(
-                            "Send Reset Link",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                  ),
+                  child: isLoading
+                      ? SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colorScheme.onPrimary,
                           ),
-                  ),
+                        )
+                      : const Text(
+                          "Send Reset Link",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
-                const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 16),
 
-                TextButton(
-                  onPressed: () =>
-                      Navigator.pushNamed(context, MyRoutes.loginRoute),
-                  child: const Text(
-                    "Back to Login",
-                    style: TextStyle(color: Colors.white70),
-                  ),
+              TextButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, MyRoutes.loginRoute),
+                child: Text(
+                  "Back to Login",
+                  style: TextStyle(color: textColor.withOpacity(0.7)),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
