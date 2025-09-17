@@ -22,7 +22,6 @@ class _ChatBotPageState extends State<ChatBotPage> {
     super.initState();
     _speech = stt.SpeechToText();
 
-    // Add welcome message
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _sendMessage(
         "Hello 👋 I'm your SkillWaves Assistant. How can I help you today?",
@@ -55,21 +54,28 @@ class _ChatBotPageState extends State<ChatBotPage> {
   }
 
   void _botReply(String userMessage) {
-    String reply = "I'm here to help you with SkillWaves! You can ask me about internships, skills, your profile, or anything else related to the app.";
+    String reply =
+        "I'm here to help you with SkillWaves! You can ask me about internships, skills, your profile, or anything else related to the app.";
 
     final msg = userMessage.toLowerCase();
     if (msg.contains("hello") || msg.contains("hi")) {
       reply = "Hi there! 👋 What would you like to explore today?";
     } else if (msg.contains("internship") || msg.contains("job")) {
-      reply = "We offer 500+ internships in Tech, Design, Business, and more. Check out our Internships section for current opportunities!";
-    } else if (msg.contains("skill") || msg.contains("course") || msg.contains("learn")) {
-      reply = "Our courses cover Programming, Marketing, Design, and Analytics. What specific skill are you interested in?";
+      reply =
+          "We offer 500+ internships in Tech, Design, Business, and more. Check out our Internships section for current opportunities!";
+    } else if (msg.contains("skill") ||
+        msg.contains("course") ||
+        msg.contains("learn")) {
+      reply =
+          "Our courses cover Programming, Marketing, Design, and Analytics. What specific skill are you interested in?";
     } else if (msg.contains("profile") || msg.contains("account")) {
-      reply = "You can update your profile information in the Profile section. Is there something specific you need help with?";
+      reply =
+          "You can update your profile information in the Profile section. Is there something specific you need help with?";
     } else if (msg.contains("thank")) {
       reply = "You're welcome! 😊 Is there anything else I can help you with?";
     } else if (msg.contains("help")) {
-      reply = "I can help you with:\n• Finding internships\n• Skill development courses\n• Profile management\n• App navigation\n\nWhat do you need help with?";
+      reply =
+          "I can help you with:\n• Finding internships\n• Skill development courses\n• Profile management\n• App navigation\n\nWhat do you need help with?";
     }
 
     Future.delayed(const Duration(milliseconds: 800), () {
@@ -81,13 +87,11 @@ class _ChatBotPageState extends State<ChatBotPage> {
     if (!_isListening) {
       bool available = await _speech.initialize(
         onStatus: (status) {
-          if (status == 'done') {
-            setState(() => _isListening = false);
-          }
+          if (status == 'done') setState(() => _isListening = false);
         },
         onError: (error) => setState(() => _isListening = false),
       );
-      
+
       if (available) {
         setState(() => _isListening = true);
         _speech.listen(
@@ -120,105 +124,112 @@ class _ChatBotPageState extends State<ChatBotPage> {
   }
 
   Widget _buildMessage(Map<String, String> msg, int index) {
-    final isUser = msg["role"] == "user";
-    final isFirst = index == 0 || _messages[index - 1]["role"] != msg["role"];
-    final isLast = index == _messages.length - 1 || _messages[index + 1]["role"] != msg["role"];
-    
-    return Row(
-      mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        if (!isUser && isLast)
-          Container(
-            margin: const EdgeInsets.only(right: 8, bottom: 4),
-            child: const CircleAvatar(
-              backgroundColor: Color(0xFF6366F1),
-              radius: 16,
-              child: Icon(Icons.smart_toy, color: Colors.white, size: 16),
-            ),
+  final isUser = msg["role"] == "user";
+  final isFirst = index == 0 || _messages[index - 1]["role"] != msg["role"];
+  final isLast =
+      index == _messages.length - 1 || _messages[index + 1]["role"] != msg["role"];
+  final colorScheme = Theme.of(context).colorScheme;
+
+  return Row(
+    mainAxisAlignment:
+        isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      // Bot avatar
+      if (!isUser && isLast)
+        Container(
+          margin: const EdgeInsets.only(left: 12, right: 12, bottom: 6), // 👈 more space
+          child: CircleAvatar(
+            backgroundColor: colorScheme.primary,
+            radius: 18, // slightly larger
+            child: const Icon(Icons.smart_toy, color: Colors.white, size: 18),
           ),
-        Flexible(
-          child: Container(
-            margin: EdgeInsets.only(
-              top: isFirst ? 8 : 4,
-              bottom: isLast ? 8 : 4,
-              left: isUser ? 40 : 8,
-              right: isUser ? 8 : 40,
+        ),
+
+      // Chat bubble
+      Flexible(
+        child: Container(
+          margin: EdgeInsets.only(
+            top: isFirst ? 8 : 4,
+            bottom: isLast ? 8 : 4,
+            left: isUser ? 60 : 8,   // 👈 shifted right for bot
+            right: isUser ? 8 : 60,  // 👈 shifted left for user
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: isUser ? colorScheme.primary : colorScheme.surface,
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(20),
+              topRight: const Radius.circular(20),
+              bottomLeft: Radius.circular(isUser ? 20 : 4),
+              bottomRight: Radius.circular(isUser ? 4 : 20),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: isUser 
-                  ? const Color(0xFF6366F1)
-                  : const Color(0xFF2D2D42),
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(20),
-                topRight: const Radius.circular(20),
-                bottomLeft: Radius.circular(isUser ? 20 : 4),
-                bottomRight: Radius.circular(isUser ? 4 : 20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Text(
-              msg["text"]!,
-              style: TextStyle(
-                color: isUser ? Colors.white : Colors.white70,
-                fontSize: 16,
-              ),
+            ],
+          ),
+          child: Text(
+            msg["text"]!,
+            style: TextStyle(
+              color: isUser ? colorScheme.onPrimary : colorScheme.onSurface,
+              fontSize: 16,
             ),
           ),
         ),
-        if (isUser && isLast)
-          Container(
-            margin: const EdgeInsets.only(left: 8, bottom: 4),
-            child: const CircleAvatar(
-              backgroundColor: Color(0xFFEC4899),
-              radius: 16,
-              child: Icon(Icons.person, color: Colors.white, size: 16),
-            ),
+      ),
+
+      // User avatar
+      if (isUser && isLast)
+        Container(
+          margin: const EdgeInsets.only(left: 12, right: 12, bottom: 6), // 👈 more space
+          child: CircleAvatar(
+            backgroundColor: colorScheme.secondary,
+            radius: 18,
+            child: const Icon(Icons.person, color: Colors.white, size: 18),
           ),
-      ],
-    );
+        ),
+    ],
+  );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: widget.isFullScreen 
+      appBar: widget.isFullScreen
           ? AppBar(
               title: const Text("SkillWaves Assistant"),
-              backgroundColor: const Color(0xFF1A1A2E),
+              backgroundColor: colorScheme.surface,
               leading: IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                icon: const Icon(Icons.arrow_back),
                 onPressed: () => Navigator.pop(context),
               ),
             )
           : null,
-      backgroundColor: const Color(0xFF0F0F23),
+      backgroundColor: colorScheme.background,
       body: Column(
         children: [
-          // Header when not in full screen mode
-          if (!widget.isFullScreen) 
+          if (!widget.isFullScreen)
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E1E2E),
+                color: colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
               ),
               margin: const EdgeInsets.all(16),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.chat_bubble, color: Color(0xFF6366F1)),
-                  SizedBox(width: 12),
+                  Icon(Icons.chat_bubble, color: colorScheme.primary),
+                  const SizedBox(width: 12),
                   Text(
                     'SkillWaves Assistant',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: colorScheme.onBackground,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -226,60 +237,48 @@ class _ChatBotPageState extends State<ChatBotPage> {
                 ],
               ),
             ),
-          
-          // Messages area
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
               padding: const EdgeInsets.all(8),
               itemCount: _messages.length,
-              itemBuilder: (context, index) => _buildMessage(_messages[index], index),
+              itemBuilder: (context, index) =>
+                  _buildMessage(_messages[index], index),
             ),
           ),
-          
-          // Input Area
           Container(
             padding: EdgeInsets.only(
-              bottom: widget.isFullScreen 
-                  ? MediaQuery.of(context).padding.bottom 
-                  : 80, // Extra space for bottom nav when not full screen
-              left: 16,
-              right: 16,
+              bottom: widget.isFullScreen
+                  ? MediaQuery.of(context).padding.bottom
+                  : 84,
+              left: 34,
+              right: 36,
               top: 8,
-            ),
-            decoration: const BoxDecoration(
-              color: Colors.transparent,
             ),
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: _controller,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: colorScheme.onSurface),
                     decoration: InputDecoration(
                       hintText: "Type a message...",
-                      hintStyle: const TextStyle(color: Colors.white54),
-                      filled: true,
-                      fillColor: const Color(0xFF1E1E2E),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
                         borderSide: BorderSide.none,
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: const BorderSide(color: Color(0xFF6366F1), width: 2.0),
-                      ),
+                      filled: true,
+                      fillColor: colorScheme.surfaceVariant,
                       suffixIcon: IconButton(
                         icon: Icon(
                           _isListening ? Icons.mic : Icons.mic_none,
-                          color: _isListening 
-                              ? const Color(0xFFEC4899) 
-                              : Colors.white54,
+                          color: _isListening
+                              ? colorScheme.secondary
+                              : colorScheme.onSurface.withOpacity(0.6),
                         ),
                         onPressed: _listen,
                       ),
@@ -289,12 +288,12 @@ class _ChatBotPageState extends State<ChatBotPage> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF6366F1),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primary,
                     shape: BoxShape.circle,
                   ),
                   child: IconButton(
-                    icon: const Icon(Icons.send, color: Colors.white),
+                    icon: Icon(Icons.send, color: colorScheme.onPrimary),
                     onPressed: () => _sendMessage(_controller.text),
                   ),
                 ),

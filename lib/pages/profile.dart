@@ -19,7 +19,7 @@ class ProfilePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F0F23),
-      drawer: const AppDrawer(),
+      drawer: AppDrawer(),
       body: SafeArea(
         child: Column(
           children: [

@@ -26,7 +26,8 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
 
     _fadeAnimation =
         CurvedAnimation(parent: _fadeController, curve: Curves.easeIn);
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero)
+    _slideAnimation = Tween<Offset>(
+            begin: const Offset(0, 0.3), end: Offset.zero)
         .animate(CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic));
 
     _fadeController.forward();
@@ -42,50 +43,68 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F23),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.deepPurple.withOpacity(0.4),
-        elevation: 4,
-        title: const Text("SKILL WAVES",
-            style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        backgroundColor: colorScheme.background,
+        elevation: 0,
+        title: Text(
+          "SKILL WAVES",
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: colorScheme.onPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         centerTitle: true,
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.waves, size: 28),
+            color: colorScheme.onPrimary,
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
       ),
-      drawer: const AppDrawer(),
+      drawer: AppDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 90),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _hero(),
-            _categories(),
-            _topCourses(),
-            _recent(),
+            _hero(context),
+            _categories(context),
+            _topCourses(context),
+            _recent(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _hero() {
+  Widget _hero(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       padding: const EdgeInsets.all(20),
       child: SlideTransition(
         position: _slideAnimation,
         child: FadeTransition(
           opacity: _fadeAnimation,
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text("Upgrade Your Skills",
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                      color: colorScheme.onBackground,
                       fontWeight: FontWeight.bold)),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text("Explore courses, learn new skills, and boost your career",
-                  style: TextStyle(color: Colors.white70, fontSize: 16)),
-              SizedBox(height: 24),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onBackground.withOpacity(0.7))),
+              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -93,7 +112,10 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _categories() {
+  Widget _categories(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     final categories = [
       {
         'icon': Icons.code,
@@ -120,9 +142,10 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text("Categories",
-            style: TextStyle(
-                color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        Text("Categories",
+            style: theme.textTheme.titleLarge?.copyWith(
+                color: colorScheme.onBackground,
+                fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         GridView.count(
           physics: const NeverScrollableScrollPhysics(),
@@ -146,18 +169,19 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
               },
               child: Container(
                 decoration: BoxDecoration(
-                    color: Colors.deepPurple.withOpacity(0.3),
+                    color: colorScheme.surface,
                     borderRadius: BorderRadius.circular(16)),
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(cat['icon'] as IconData,
-                        size: 40, color: Colors.deepPurpleAccent),
+                        size: 40, color: colorScheme.primary),
                     const SizedBox(height: 12),
                     Text(cat['title'] as String,
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold)),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.bold)),
                   ],
                 ),
               ),
@@ -169,13 +193,17 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _topCourses() {
+  Widget _topCourses(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text("Top Courses",
-            style: TextStyle(
-                color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        Text("Top Courses",
+            style: theme.textTheme.titleLarge?.copyWith(
+                color: colorScheme.onBackground,
+                fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         SizedBox(
           height: 180,
@@ -190,7 +218,8 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
                     MaterialPageRoute(
                       builder: (context) => SkillDetailPage(
                         skillName: "Course ${index + 1}",
-                        description: "Detailed information about Course ${index + 1}.",
+                        description:
+                            "Detailed information about Course ${index + 1}.",
                         level: "Intermediate",
                       ),
                     ),
@@ -202,7 +231,10 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     gradient: LinearGradient(
-                      colors: [Colors.deepPurple.shade300, Colors.deepPurple.shade500],
+                      colors: [
+                        colorScheme.primary.withOpacity(0.7),
+                        colorScheme.primary
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -212,13 +244,13 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text("Course ${index + 1}",
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                              color: colorScheme.onPrimary,
                               fontWeight: FontWeight.bold)),
                       const Spacer(),
                       Text("Learn something new today!",
-                          style: TextStyle(color: Colors.white.withOpacity(0.9))),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onPrimary.withOpacity(0.9))),
                     ],
                   ),
                 ),
@@ -231,13 +263,17 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _recent() {
+  Widget _recent(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text("Recently Learned",
-            style: TextStyle(
-                color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        Text("Recently Learned",
+            style: theme.textTheme.titleLarge?.copyWith(
+                color: colorScheme.onBackground,
+                fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         Column(
           children: List.generate(3, (index) {
@@ -258,9 +294,16 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E2E),
+                  color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF2D2D42)),
+                  // removed border, added subtle shadow
+                  boxShadow: [
+                    BoxShadow(
+                      color: colorScheme.primary.withOpacity(0.05),
+                      blurRadius: 6,
+                      offset: const Offset(0, 3),
+                    )
+                  ],
                 ),
                 child: Row(
                   children: [
@@ -268,16 +311,18 @@ class _SkillPageState extends State<SkillPage> with TickerProviderStateMixin {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                          color: Colors.deepPurple.withOpacity(0.2),
+                          color: colorScheme.primary.withOpacity(0.2),
                           borderRadius: BorderRadius.circular(8)),
-                      child: const Icon(Icons.check, color: Colors.white, size: 20),
+                      child: Icon(Icons.check,
+                          color: colorScheme.primary, size: 20),
                     ),
                     const SizedBox(width: 12),
                     Text("Lesson ${index + 1}",
-                        style: const TextStyle(color: Colors.white, fontSize: 14)),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurface)),
                     const Spacer(),
-                    const Icon(Icons.arrow_forward_ios,
-                        color: Colors.white54, size: 16),
+                    Icon(Icons.arrow_forward_ios,
+                        color: colorScheme.onSurface.withOpacity(0.6), size: 16),
                   ],
                 ),
               ),

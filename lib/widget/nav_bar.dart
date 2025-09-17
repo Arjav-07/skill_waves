@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -17,176 +16,152 @@ class NavBar extends StatefulWidget {
 }
 
 class _NavBarState extends State<NavBar> with TickerProviderStateMixin {
-  late AnimationController _navController;
-  late Animation<double> _navAnimation;
+  late AnimationController _switchController;
   int _hoveredIndex = -1;
+  int _previousIndex = 0;
+
+  final navItems = [
+    {'icon': Icons.home_rounded, 'label': 'Home'},
+    {'icon': Icons.work_outline_rounded, 'label': 'Internships'},
+    {'icon': Icons.psychology_rounded, 'label': 'Skills'},
+    {'icon': Icons.chat_bubble_outline_rounded, 'label': 'Chat'},
+    {'icon': Icons.person_outline_rounded, 'label': 'Profile'},
+  ];
 
   @override
   void initState() {
     super.initState();
-    _navController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+    _switchController = AnimationController(
       vsync: this,
+      duration: const Duration(milliseconds: 400),
     );
+    _previousIndex = widget.currentIndex;
+  }
 
-    _navAnimation = CurvedAnimation(
-      parent: _navController,
-      curve: Curves.elasticOut,
-    );
-
-    Future.delayed(const Duration(milliseconds: 800), () {
-      _navController.forward();
-    });
+  @override
+  void didUpdateWidget(NavBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentIndex != widget.currentIndex) {
+      _previousIndex = oldWidget.currentIndex;
+      _switchController.forward(from: 0);
+    }
   }
 
   @override
   void dispose() {
-    _navController.dispose();
+    _switchController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final navItems = [
-      {'icon': Icons.home_rounded, 'label': 'Home'},
-      {'icon': Icons.work_outline_rounded, 'label': 'Internships'},
-      {'icon': Icons.psychology_rounded, 'label': 'Skills'},
-      {'icon': Icons.chat_bubble_outline_rounded, 'label': 'Chat'},
-      {'icon': Icons.person_outline_rounded, 'label': 'Profile'},
-    ];
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return SlideTransition(
-      position: Tween<Offset>(
-        begin: const Offset(0, 1),
-        end: Offset.zero,
-      ).animate(CurvedAnimation(parent: _navController, curve: Curves.easeOutBack)),
-      child: ScaleTransition(
-        scale: _navAnimation,
-        child: Container(
-          height: 64,
-          decoration: BoxDecoration(
-            color: const Color(0xFF1A1A2E).withOpacity(0.9),
-            borderRadius: BorderRadius.circular(40),
-            border: Border.all(
-              color: const Color(0xFF2D2D42).withOpacity(0.5),
-              width: 0.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.6),
-                blurRadius: 25,
-                offset: const Offset(0, 10),
-              ),
-              BoxShadow(
-                color: const Color(0xFF6366F1).withOpacity(0.1),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
+    return Container(
+      margin: const EdgeInsets.all(16),
+      height: 60,
+      decoration: BoxDecoration(
+        color: colorScheme.surface.withOpacity(0.95),
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: [
+          // Layered shadow 1
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 12,
+            spreadRadius: 1,
+            offset: const Offset(0, 4),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(40),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: navItems.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final item = entry.value;
-                  final isActive = widget.currentIndex == index;
-                  final isHovered = _hoveredIndex == index;
+          // Layered shadow 2
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 20,
+            spreadRadius: 4,
+            offset: const Offset(0, 10),
+          ),
+          // Layered shadow 3
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 30,
+            spreadRadius: 8,
+            offset: const Offset(0, 20),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: navItems.asMap().entries.map((entry) {
+          final index = entry.key;
+          final item = entry.value;
+          final isActive = widget.currentIndex == index;
+          final isHovered = _hoveredIndex == index;
 
-                  return MouseRegion(
-                    onEnter: (_) => setState(() => _hoveredIndex = index),
-                    onExit: (_) => setState(() => _hoveredIndex = -1),
-                    child: _buildNavItem(
-                      icon: item['icon'] as IconData,
-                      label: item['label'] as String,
-                      isActive: isActive,
-                      isHovered: isHovered,
-                      onTap: () {
-                        widget.onItemTapped(index);
-                        _navController.forward(from: 0);
-                        HapticFeedback.lightImpact();
-                      },
+          return MouseRegion(
+            onEnter: (_) => setState(() => _hoveredIndex = index),
+            onExit: (_) => setState(() => _hoveredIndex = -1),
+            child: GestureDetector(
+              onTap: () {
+                widget.onItemTapped(index);
+                HapticFeedback.lightImpact();
+              },
+              child: AnimatedBuilder(
+                animation: _switchController,
+                builder: (context, child) {
+                  final bounceValue = _switchController.value < 0.5
+                      ? Curves.easeOut.transform(_switchController.value * 2)
+                      : Curves.easeIn.transform((_switchController.value - 0.5) * 2);
+
+                  final shouldBounce = (index == widget.currentIndex && _switchController.isAnimating) ||
+                      (index == _previousIndex && _switchController.isAnimating);
+
+                  final bounceScale = shouldBounce ? 1.0 + (bounceValue * 0.2) : 1.0;
+
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Transform.scale(
+                          scale: bounceScale,
+                          child: AnimatedScale(
+                            scale: isActive || isHovered ? 1.1 : 1.0,
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOutBack,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOutCubic,
+                              child: Icon(
+                                item['icon'] as IconData,
+                                size: 22,
+                                color: isActive
+                                    ? colorScheme.primary
+                                    : isHovered
+                                        ? colorScheme.primary.withOpacity(0.7)
+                                        : colorScheme.onSurface.withOpacity(0.6),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 350),
+                          curve: Curves.easeOutCubic,
+                          height: 3,
+                          width: isActive ? 20 : 0,
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ],
                     ),
                   );
-                }).toList(),
+                },
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem({
-    required IconData icon,
-    required String label,
-    required bool isActive,
-    required bool isHovered,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isActive 
-              ? const Color(0xFF6366F1).withOpacity(0.4) 
-              : isHovered 
-                  ? const Color(0xFF6366F1).withOpacity(0.2)
-                  : Colors.transparent,
-          borderRadius: BorderRadius.circular(24), // Smoother corners
-          border: isHovered && !isActive
-              ? Border.all(
-                  color: const Color(0xFF6366F1).withOpacity(0.3),
-                  width: 1.5,
-                )
-              : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: isActive 
-                    ? Colors.white.withOpacity(0.2)
-                    : isHovered
-                        ? Colors.white.withOpacity(0.1)
-                        : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                icon,
-                color: isActive 
-                    ? Colors.white 
-                    : isHovered
-                        ? Colors.white.withOpacity(0.9)
-                        : Colors.white60,
-                size: isActive ? 22 : 20,
-              ),
-            ),
-            if (isActive) const SizedBox(width: 8),
-            if (isActive)
-              AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: isActive ? 1.0 : 0.0,
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-          ],
-        ),
+          );
+        }).toList(),
       ),
     );
   }

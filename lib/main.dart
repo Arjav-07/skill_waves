@@ -49,7 +49,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'Skill Waves',
 
-        // 🟢 Use your theme
+        // 🟢 Use your theme 
         theme: MyTheme.lightTheme(context),
         darkTheme: MyTheme.darkTheme(context),
         themeMode: ThemeMode.light, // 🔹 switches automatically

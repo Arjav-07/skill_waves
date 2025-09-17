@@ -26,7 +26,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF0F0F23),
-      drawer: const AppDrawer(),
+      drawer: AppDrawer(),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0F0F23),
         elevation: 0,

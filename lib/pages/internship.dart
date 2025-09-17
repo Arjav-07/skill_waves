@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:skill_waves/pages/internshipdetail.dart';
 import 'package:skill_waves/widget/app_drawer.dart';
 
-
 class InternshipPage extends StatefulWidget {
   const InternshipPage({Key? key}) : super(key: key);
 
@@ -45,58 +44,77 @@ class _InternshipPageState extends State<InternshipPage>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F23),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.deepPurple.withOpacity(0.4),
-        elevation: 4,
-        title: const Text("SKILL WAVES",
-            style: TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.bold)),
+        backgroundColor: theme.scaffoldBackgroundColor,
+        elevation: 0,
+        title: Text(
+          "SKILL WAVES",
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: colorScheme.onPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         centerTitle: true,
+        // 👇 Waves icon to open drawer
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.waves, size: 28),
+            color: colorScheme.onPrimary,
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
       ),
-      drawer: const AppDrawer(),
+      drawer: AppDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 90),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _hero(),
-            _searchBar(),
-            _internshipList(),
+            _hero(context),
+            _searchBar(context),
+            _internshipList(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _hero() {
+  Widget _hero(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       padding: const EdgeInsets.all(20),
       child: SlideTransition(
         position: _slideAnimation,
-        child: const Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text("Discover Opportunities",
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 32,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                    color: colorScheme.onBackground,
                     fontWeight: FontWeight.bold)),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
                 "Find internships from top companies and start your career journey",
-                style: TextStyle(color: Colors.white70, fontSize: 16)),
-            SizedBox(height: 24),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onBackground.withOpacity(0.7))),
+            const SizedBox(height: 24),
           ],
         ),
       ),
     );
   }
 
-  Widget _searchBar() {
+  Widget _searchBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: FadeTransition(
@@ -104,17 +122,18 @@ class _InternshipPageState extends State<InternshipPage>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E2E),
+            color: colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF2D2D42)),
           ),
           child: Row(
-            children: const [
-              Icon(Icons.search, color: Colors.white70, size: 20),
-              SizedBox(width: 12),
+            children: [
+              Icon(Icons.search,
+                  color: colorScheme.onSurface.withOpacity(0.6), size: 20),
+              const SizedBox(width: 12),
               Expanded(
                   child: Text("Search internships, companies...",
-                      style: TextStyle(color: Colors.white54, fontSize: 16))),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurface.withOpacity(0.6)))),
             ],
           ),
         ),
@@ -122,7 +141,7 @@ class _InternshipPageState extends State<InternshipPage>
     );
   }
 
-  Widget _internshipList() {
+  Widget _internshipList(BuildContext context) {
     final internships = [
       {
         'title': 'Flutter Developer Intern',
@@ -150,20 +169,23 @@ class _InternshipPageState extends State<InternshipPage>
       },
     ];
 
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Available Internships",
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
+          Text("Available Internships",
+              style: theme.textTheme.titleLarge?.copyWith(
+                  color: colorScheme.onBackground,
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           Column(
             children: internships.map((i) {
               return _internshipCard(
+                context,
                 title: i['title']!,
                 company: i['company']!,
                 location: i['location']!,
@@ -177,18 +199,21 @@ class _InternshipPageState extends State<InternshipPage>
     );
   }
 
-  Widget _internshipCard({
+  Widget _internshipCard(
+    BuildContext context, {
     required String title,
     required String company,
     required String location,
     required String time,
     required String description,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return FadeTransition(
       opacity: _fadeAnimation,
       child: GestureDetector(
         onTap: () {
-          // ✅ Navigate to detail page
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -205,9 +230,16 @@ class _InternshipPageState extends State<InternshipPage>
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E2E),
+            color: colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF2D2D42)),
+            // removed border for clean cards
+            boxShadow: [
+              BoxShadow(
+                color: colorScheme.primary.withOpacity(0.05),
+                blurRadius: 6,
+                offset: const Offset(0, 3),
+              )
+            ],
           ),
           child: Row(
             children: [
@@ -215,9 +247,10 @@ class _InternshipPageState extends State<InternshipPage>
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                    color: Colors.deepPurple.withOpacity(0.2),
+                    color: colorScheme.primary.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.work, color: Colors.white, size: 20),
+                child: Icon(Icons.work,
+                    color: colorScheme.primary, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -225,18 +258,18 @@ class _InternshipPageState extends State<InternshipPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500)),
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text("$company • $location • $time",
-                          style: const TextStyle(
-                              color: Colors.white54, fontSize: 12)),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color:
+                                  colorScheme.onSurface.withOpacity(0.6))),
                     ]),
               ),
-              const Icon(Icons.arrow_forward_ios,
-                  color: Colors.white54, size: 16),
+              Icon(Icons.arrow_forward_ios,
+                  color: colorScheme.onSurface.withOpacity(0.6), size: 16),
             ],
           ),
         ),
