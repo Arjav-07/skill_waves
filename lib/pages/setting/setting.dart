@@ -24,73 +24,81 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F23),
+      backgroundColor: colorScheme.background, // ✅ matches theme
       drawer: AppDrawer(),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F0F23),
+        backgroundColor: colorScheme.background, // ✅ matches theme
         elevation: 0,
-        title: const Text('Settings', style: TextStyle(color: Colors.white)),
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(
+          'Settings',
+          style: TextStyle(color: colorScheme.onBackground),
+        ),
+        iconTheme: IconThemeData(color: colorScheme.onBackground),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _section('Account'),
+          _section('Account', colorScheme),
           const SizedBox(height: 12),
           _cardItem(
             icon: Icons.person,
             title: 'Profile',
             subtitle: 'Update your profile information',
-            onTap: () => Navigator.pushNamed(context, MyRoutes.updateProfileRoute),
-
+            colorScheme: colorScheme,
+            onTap: () =>
+                Navigator.pushNamed(context, MyRoutes.updateProfileRoute),
           ),
           _cardItem(
             icon: Icons.lock,
             title: 'Change Password',
             subtitle: 'Update your account password',
-            onTap: () => Navigator.pushNamed(
-              context,
-              MyRoutes.forgotPasswordRoute,
-            ),
+            colorScheme: colorScheme,
+            onTap: () =>
+                Navigator.pushNamed(context, MyRoutes.forgotPasswordRoute),
           ),
           const SizedBox(height: 24),
-          _section('Preferences'),
+          _section('Preferences', colorScheme),
           const SizedBox(height: 12),
           _switchItem(
             icon: Icons.notifications,
             title: 'Notifications',
             value: _notifications,
+            colorScheme: colorScheme,
             onChanged: (v) => setState(() => _notifications = v),
           ),
           _switchItem(
             icon: Icons.dark_mode,
             title: 'Dark Mode',
             value: _darkMode,
+            colorScheme: colorScheme,
             onChanged: (v) => setState(() => _darkMode = v),
           ),
           _switchItem(
             icon: Icons.location_on,
             title: 'Location Services',
             value: _location,
+            colorScheme: colorScheme,
             onChanged: (v) => setState(() => _location = v),
           ),
           const SizedBox(height: 24),
-          _section('More'),
+          _section('More', colorScheme),
           const SizedBox(height: 12),
           _cardItem(
             icon: Icons.help_outline,
             title: 'Help & Support',
             subtitle: 'Get assistance and FAQs',
-            onTap: () =>
-    Navigator.pushNamed(context, MyRoutes.helpSupportRoute),
-
-
+            colorScheme: colorScheme,
+            onTap: () => Navigator.pushNamed(context, MyRoutes.helpSupportRoute),
           ),
           _cardItem(
             icon: Icons.logout,
             title: 'Logout',
             subtitle: 'Sign out of your account',
+            colorScheme: colorScheme,
             onTap: _logout,
           ),
         ]),
@@ -98,10 +106,10 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _section(String title) => Text(
+  Widget _section(String title, ColorScheme colorScheme) => Text(
         title,
-        style: const TextStyle(
-          color: Colors.white70,
+        style: TextStyle(
+          color: colorScheme.onBackground.withOpacity(0.7),
           fontSize: 18,
           fontWeight: FontWeight.bold,
         ),
@@ -112,6 +120,7 @@ class _SettingsPageState extends State<SettingsPage> {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    required ColorScheme colorScheme,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -119,13 +128,13 @@ class _SettingsPageState extends State<SettingsPage> {
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E2E),
+          color: colorScheme.surface, // ✅ card color
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF2D2D42)),
+          border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
         ),
         child: Row(
           children: [
-            Icon(icon, color: Colors.white70),
+            Icon(icon, color: colorScheme.primary),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -133,8 +142,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: colorScheme.onSurface,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -142,16 +151,16 @@ class _SettingsPageState extends State<SettingsPage> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: colorScheme.onSurface.withOpacity(0.6),
                       fontSize: 14,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios,
-                color: Colors.white38, size: 16),
+            Icon(Icons.arrow_forward_ios,
+                color: colorScheme.onSurface.withOpacity(0.4), size: 16),
           ],
         ),
       ),
@@ -163,24 +172,25 @@ class _SettingsPageState extends State<SettingsPage> {
     required String title,
     required bool value,
     required Function(bool) onChanged,
+    required ColorScheme colorScheme,
   }) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2E),
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF2D2D42)),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white70),
+          Icon(icon, color: colorScheme.primary),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: colorScheme.onSurface,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -189,9 +199,9 @@ class _SettingsPageState extends State<SettingsPage> {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: const Color(0xFF6366F1),
-            inactiveThumbColor: Colors.grey,
-            inactiveTrackColor: Colors.grey.shade800,
+            activeColor: colorScheme.primary,
+            inactiveThumbColor: colorScheme.outline.withOpacity(0.5),
+            inactiveTrackColor: colorScheme.outline.withOpacity(0.2),
           ),
         ],
       ),

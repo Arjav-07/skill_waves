@@ -1,3 +1,5 @@
+// lib/pages/home.dart (FIXED)
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -62,7 +64,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       _buildHomeContent(),
       const InternshipPage(),
       const SkillPage(),
-      ChatBotPage(isFullScreen: false),
+      const ChatBotPage(), // Now using const constructor
       const ProfilePage(),
     ];
   }
@@ -110,7 +112,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 400),
-                    child: _pages[_currentIndex],
+                    child: IndexedStack( // Use IndexedStack to preserve state of pages
+                      index: _currentIndex,
+                      children: _pages,
+                    ),
                   ),
                 ),
                 Positioned(
@@ -136,7 +141,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   Widget _buildHomeContent() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: 80), // Increased bottom padding
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -177,7 +182,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   Text(
                     'SkillWaves',
                     style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.onPrimary,
+                      // color: theme.colorScheme.onPrimary, // Text color should be onSurface
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
@@ -194,10 +199,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: theme.colorScheme.secondary),
+                border: Border.all(color: theme.dividerColor), // Use dividerColor
               ),
               child: Icon(Icons.notifications_outlined,
-                  color: theme.colorScheme.onSecondary, size: 20),
+                  color: theme.colorScheme.onSurface, size: 20), // Use onSurface
             ),
           ),
         ],
@@ -218,7 +223,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               'Welcome back! 👋',
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontSize: 16,
-                color: theme.colorScheme.onSecondary,
+                color: theme.colorScheme.onSurface.withOpacity(0.7),
               ),
             ),
           ),
@@ -227,10 +232,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             position: _slideAnimation,
             child: Text(
               'Ready to ride the next\nwave of opportunities?',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontSize: 28,
+              style: theme.textTheme.headlineMedium?.copyWith( // Use headlineMedium
                 fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onPrimary,
                 height: 1.2,
               ),
             ),
@@ -279,12 +282,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               icon: Icons.chat_bubble_outline,
               color: Colors.pink,
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ChatBotPage(isFullScreen: true),
-                  ),
-                );
+                // ✨ THIS IS THE FIX ✨
+                // Instead of pushing a new screen, we switch to the chatbot tab.
+                _onNavItemTapped(3);
               },
             ),
           ),
@@ -364,7 +364,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.secondary),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -393,11 +393,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         const SizedBox(height: 8),
         Text(value,
             style: TextStyle(
-                color: theme.colorScheme.onPrimary,
+                // color: theme.colorScheme.onPrimary, // should be onSurface
                 fontSize: 20,
                 fontWeight: FontWeight.bold)),
         Text(label,
-            style: TextStyle(color: theme.colorScheme.onSecondary, fontSize: 12)),
+            style: TextStyle(color: theme.colorScheme.onSurface.withOpacity(0.7), fontSize: 12)),
       ],
     );
   }
@@ -410,13 +410,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Recent Updates',
-              style: TextStyle(
-                  color: theme.colorScheme.onPrimary,
-                  fontSize: 20,
+              style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           Text('No recent updates available.',
-              style: TextStyle(color: theme.colorScheme.onSecondary)),
+              style: TextStyle(color: theme.colorScheme.onSurface.withOpacity(0.7))),
         ],
       ),
     );

@@ -14,12 +14,15 @@ dependencies:
   # UI and fonts
   cupertino_icons: ^1.0.8
   google_fonts: ^6.2.1
-  velocity_x: ^4.3.1
+  velocity_x: ^4.2.1
   font_awesome_flutter: ^10.10.0
   provider: ^6.1.5
 
   # Network
   http: ^1.4.0
+  flutter_lints: ^4.0.0
+  sse: ^4.1.8
+  flutter_dotenv: ^6.0.0 
 
   # Firebase (compatible versions)
   firebase_core: ^4.1.0
@@ -32,11 +35,19 @@ dependencies:
 
   # Google Sign-In (you requested to keep this version)
   google_sign_in: ^6.1.5
+  google_generative_ai: ^0.4.7
+
+  uuid: ^4.4.0
+  flutter_chat_ui: ^1.6.12 
+
+  dash_chat_2: ^0.0.20
+
+  
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
+  
 
 flutter:
   uses-material-design: true
@@ -45,3 +56,6 @@ flutter:
     - assets/images/login.png
     - assets/images/google_logo.png
     - assets/images/
+    - .env
+    - assets/credentials/dialogflow_credentials.json
+
