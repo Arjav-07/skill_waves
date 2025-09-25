@@ -53,7 +53,7 @@ class MyApp extends StatelessWidget {
         title: 'Skill Waves',
         theme: MyTheme.lightTheme(context),
         darkTheme: MyTheme.darkTheme(context),
-        themeMode: ThemeMode.light,
+        themeMode: ThemeMode.system,
         home: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (context, snapshot) {
