@@ -14,5 +14,7 @@ class MyRoutes {
   static const String updateProfileRoute = "/profileupdate";
   static String chatbotRoute = "/chatbot";
   static String googleLoginRoute = '/google-login';
+  static String onboardingRoute = "/onboarding";
+  static String PhoneAuthScreenRoute = '/phone-auth';
 
 }

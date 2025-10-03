@@ -10,6 +10,7 @@ import 'package:skill_waves/auth/google/google_sign_in.dart';
 import 'package:skill_waves/models/chatbot.dart';
 import 'package:skill_waves/pages/setting/helpsupport.dart';
 import 'package:skill_waves/pages/setting/profileupdate.dart';
+import 'package:skill_waves/widget/onboarding_page.dart';
 import 'firebase_options.dart';
 import 'package:skill_waves/auth/login_page.dart';
 import 'package:skill_waves/auth/signup.dart';
@@ -52,8 +53,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'Skill Waves',
         theme: MyTheme.lightTheme(context),
-        darkTheme: MyTheme.darkTheme(context),
-        themeMode: ThemeMode.system,
+        themeMode: ThemeMode.light,
         home: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (context, snapshot) {
@@ -65,7 +65,7 @@ class MyApp extends StatelessWidget {
             if (snapshot.hasData) {
               return const HomePage();
             } else {
-              return const LoginPage();
+              return const OnboardingPage();
             }
           },
         ),
@@ -81,6 +81,7 @@ class MyApp extends StatelessWidget {
           MyRoutes.helpSupportRoute: (context) => const HelpSupportPage(),
           MyRoutes.updateProfileRoute: (context) => const UpdateProfilePage(),
           MyRoutes.chatbotRoute: (context) => const ChatBotPage(),
+          MyRoutes.onboardingRoute: (context) => const OnboardingPage(),
         },
         onUnknownRoute: (settings) {
           return MaterialPageRoute(

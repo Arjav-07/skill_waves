@@ -1,98 +1,84 @@
 import 'package:flutter/material.dart';
 
-class MyTheme {
-  // 🌗 Dark Theme
-  static ThemeData darkTheme(BuildContext context) {
-    return ThemeData(
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: const Color(0xFF0F172A), // Background Dark
-      colorScheme: const ColorScheme.dark(
-        primary: Color(0xFF60A5FA), // Light blue
-        secondary: Color(0xFF1E293B), // Slate
-        tertiary: Color(0xFF34D399), // Light emerald
-        background: Color(0xFF0F172A),
-        surface: Color(0xFF1E293B),
-        onPrimary: Color(0xFFF9FAFB),
-        onSecondary: Color(0xFFF9FAFB),
-      ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF0F172A),
-        elevation: 0,
-        titleTextStyle: TextStyle(
-          color: Color(0xFFF9FAFB),
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
-        iconTheme: IconThemeData(color: Color(0xFFF9FAFB)),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xFF1E293B), // Dark slate
-        border: OutlineInputBorder(
-          borderSide: BorderSide.none,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        hintStyle: const TextStyle(color: Colors.white54),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF60A5FA), // Light blue
-          foregroundColor: const Color(0xFFF9FAFB),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
-        ),
-      ),
-      textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: Color(0xFFF9FAFB)),
-        bodyMedium: TextStyle(color: Color(0xFFF9FAFB)),
-      ),
-    );
-  }
+// --- Login Page Color Palette ---
+const Color primaryColor = Color.fromARGB(255, 0, 137, 191); // Primary blue/green
+const Color fieldBackgroundColor = Color.fromARGB(255, 233, 240, 248); // Light green/blue for fields
+const Color pageBackgroundColor = Color(0xFFFAFAFA); // Off-white background
+const Color darkTextColor = Color(0xFF1B2E24);       // Dark text color
 
-  // 🌞 Light Theme
+class MyTheme {
   static ThemeData lightTheme(BuildContext context) {
     return ThemeData(
       brightness: Brightness.light,
-      scaffoldBackgroundColor: const Color(0xFFFFFFFF), // White
+      fontFamily: 'Poppins', // Example font, you can set your preferred one here
+      scaffoldBackgroundColor: pageBackgroundColor, // Off-white from Login Page
+
+      // Updated color scheme using the login page colors
       colorScheme: const ColorScheme.light(
-        primary: Color(0xFF3B82F6), // Soft blue
-        secondary: Color(0xFFE5E7EB), // Light grey
-        tertiary: Color(0xFF10B981), // Emerald
-        background: Color(0xFFFFFFFF),
-        surface: Color(0xFFE5E7EB),
-        onPrimary: Color(0xFF111827),
-        onSecondary: Color(0xFF111827),
+        primary: primaryColor,
+        secondary: fieldBackgroundColor,
+        background: pageBackgroundColor,
+        surface: Colors.white, // Color for cards, dialogs, etc.
+        onPrimary: Colors.white, // Text color on top of primary color
+        onSecondary: darkTextColor,
+        onBackground: darkTextColor,
+        onSurface: darkTextColor,
+        error: Colors.redAccent,
+        onError: Colors.white,
       ),
+
+      // AppBar theme
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFFFFFFFF),
+        backgroundColor: pageBackgroundColor,
         elevation: 0,
         titleTextStyle: TextStyle(
-          color: Color(0xFF111827),
+          color: darkTextColor,
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
-        iconTheme: IconThemeData(color: Color(0xFF111827)),
+        iconTheme: IconThemeData(color: darkTextColor),
       ),
+
+      // Input field theme
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFE5E7EB), // Light grey
+        fillColor: fieldBackgroundColor, // Light green/blue from Login Page
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         border: OutlineInputBorder(
           borderSide: BorderSide.none,
           borderRadius: BorderRadius.circular(12),
         ),
-        hintStyle: const TextStyle(color: Color(0xFF6B7280)),
+        labelStyle: TextStyle(color: darkTextColor.withOpacity(0.6)),
+        hintStyle: TextStyle(color: darkTextColor.withOpacity(0.5)),
       ),
+
+      // ElevatedButton theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF3B82F6), // Blue
-          foregroundColor: const Color(0xFFFFFFFF),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+          backgroundColor: primaryColor, // Blue/Green from Login Page
+          foregroundColor: Colors.white, // Text on the button
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          textStyle: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
+
+      // Text theme to use the dark text color by default
       textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: Color(0xFF111827)),
-        bodyMedium: TextStyle(color: Color(0xFF111827)),
+        displayLarge: TextStyle(color: darkTextColor),
+        displayMedium: TextStyle(color: darkTextColor),
+        displaySmall: TextStyle(color: darkTextColor),
+        headlineMedium: TextStyle(color: darkTextColor),
+        headlineSmall: TextStyle(color: darkTextColor),
+        titleLarge: TextStyle(color: darkTextColor, fontWeight: FontWeight.bold),
+        bodyLarge: TextStyle(color: darkTextColor),
+        bodyMedium: TextStyle(color: darkTextColor),
+        labelLarge: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
       ),
     );
   }

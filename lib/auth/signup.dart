@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:intl/intl.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:skill_waves/utils/routes.dart';
 
@@ -12,21 +11,19 @@ class SignupPage extends StatefulWidget {
 }
 
 class _SignupPageState extends State<SignupPage> {
-  final TextEditingController firstNameController = TextEditingController();
-  final TextEditingController lastNameController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController dobController = TextEditingController();
 
   bool isLoading = false;
   bool obscure = true;
+  bool rememberMe = false;
 
+  // --- Email/Password Sign-up ---
   Future<void> _signup() async {
-    if (firstNameController.text.trim().isEmpty ||
-        lastNameController.text.trim().isEmpty ||
+    if (nameController.text.trim().isEmpty ||
         emailController.text.trim().isEmpty ||
-        passwordController.text.trim().isEmpty ||
-        dobController.text.trim().isEmpty) {
+        passwordController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please fill all fields")),
       );
@@ -39,288 +36,258 @@ class _SignupPageState extends State<SignupPage> {
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
-
-      await cred.user?.updateDisplayName(
-        "${firstNameController.text.trim()} ${lastNameController.text.trim()}",
-      );
-
+      await cred.user?.updateDisplayName(nameController.text.trim());
       if (!mounted) return;
-      setState(() => isLoading = false);
       Navigator.pushReplacementNamed(context, MyRoutes.homeRoute);
     } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-      setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message ?? "Signup failed")),
       );
+    } finally {
+      if (mounted) setState(() => isLoading = false);
     }
   }
 
+  // --- Google Sign-Up ---
   Future<void> _googleSignUp() async {
+    setState(() => isLoading = true);
     try {
-      setState(() => isLoading = true);
-
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) {
-        setState(() => isLoading = false);
-        return;
-      }
+      if (googleUser == null) return;
 
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
-
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
       await FirebaseAuth.instance.signInWithCredential(credential);
-
       if (!mounted) return;
-      setState(() => isLoading = false);
-
       Navigator.pushReplacementNamed(context, MyRoutes.homeRoute);
     } catch (e) {
-      if (!mounted) return;
-      setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Google sign up failed: $e")),
       );
+    } finally {
+      if (mounted) setState(() => isLoading = false);
     }
   }
 
-  Future<void> _selectDate(BuildContext context) async {
-    DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(2000),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
-      builder: (context, child) {
-        // Use theme color scheme for the date picker
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-              primary: Theme.of(context).colorScheme.primary,
-              onPrimary: Theme.of(context).colorScheme.onPrimary,
-              surface: Theme.of(context).colorScheme.surface,
-              onSurface: Theme.of(context).colorScheme.onSurface,
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          // Back Button
+          Positioned(
+            top: 50,
+            left: 20,
+            child: CircleAvatar(
+              backgroundColor: Colors.grey.shade100,
+              child: IconButton(
+                icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
+                onPressed: () => Navigator.pushReplacementNamed(context, MyRoutes.onboardingRoute),
+              ),
             ),
           ),
-          child: child!,
-        );
-      },
+          // Signup Form
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              height: screenHeight,
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(height: 80),
+                    Text(
+                      "Register",
+                      style: textTheme.displayMedium?.copyWith(
+                          fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      "Create your new account",
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onBackground.withOpacity(0.7),
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                    _buildTextField(
+                        controller: nameController,
+                        label: "Full Name",
+                        icon: Icons.person_outline),
+                    const SizedBox(height: 20),
+                    _buildTextField(
+                      controller: emailController,
+                      label: "Email",
+                      icon: Icons.email_outlined,
+                      keyboardType: TextInputType.emailAddress,
+                    ),
+                    const SizedBox(height: 20),
+                    _buildTextField(
+                      controller: passwordController,
+                      label: "Password",
+                      icon: Icons.lock_outline,
+                      obscureText: obscure,
+                      trailing: IconButton(
+                        onPressed: () => setState(() => obscure = !obscure),
+                        icon: Icon(
+                          obscure ? Icons.visibility_off : Icons.visibility,
+                          color: colorScheme.onSurface.withOpacity(0.5),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Checkbox(
+                              value: rememberMe,
+                              onChanged: (value) =>
+                                  setState(() => rememberMe = value!),
+                              activeColor: colorScheme.primary,
+                              checkColor: colorScheme.onPrimary,
+                              side: BorderSide(color: Colors.grey.shade400),
+                              shape: const CircleBorder(),
+                            ),
+                            Text(
+                              "Remember Me",
+                              style: textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onBackground
+                                      .withOpacity(0.8)),
+                            ),
+                          ],
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pushNamed(
+                              context, MyRoutes.forgotPasswordRoute),
+                          child: Text(
+                            "Forgot Password?",
+                            style: TextStyle(color: colorScheme.primary),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 55,
+                      child: ElevatedButton(
+                        onPressed: isLoading ? null : _signup,
+                        child: isLoading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white)
+                            : const Text("Sign Up"),
+                      ),
+                    ),
+                    const SizedBox(height: 30),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Expanded(child: Divider(color: Colors.grey.shade300)),
+                        Padding(
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Text(
+                            "Or continue with",
+                            style: textTheme.bodyMedium?.copyWith(
+                              color:
+                                  colorScheme.onBackground.withOpacity(0.7),
+                            ),
+                          ),
+                        ),
+                        Expanded(child: Divider(color: Colors.grey.shade300)),
+                      ],
+                    ),
+                    const SizedBox(height: 30),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildSocialButton(
+                            child: Image.asset('assets/images/google_logo.png',
+                                height: 28),
+                            onTap: isLoading ? null : _googleSignUp),
+                      ],
+                    ),
+                    const SizedBox(height: 40),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Already have an account? ",
+                          style: textTheme.bodyMedium?.copyWith(
+                              color:
+                                  colorScheme.onBackground.withOpacity(0.7)),
+                        ),
+                        GestureDetector(
+                          onTap: () =>
+                              Navigator.pushNamed(context, MyRoutes.loginRoute),
+                          child: Text(
+                            "Sign in",
+                            style: TextStyle(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
-    if (picked != null) {
-      dobController.text = DateFormat('dd/MM/yyyy').format(picked);
-      setState(() {});
-    }
   }
 
   Widget _buildTextField({
     required TextEditingController controller,
     required String label,
-    IconData? icon,
-    bool obscureText = false,
-    bool readOnly = false,
-    VoidCallback? onTap,
-    Widget? trailing,
+    required IconData icon,
     TextInputType? keyboardType,
+    bool obscureText = false,
+    Widget? trailing,
   }) {
-    final colors = Theme.of(context).colorScheme;
-    final textColor = Theme.of(context).textTheme.bodyLarge?.color;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border.all(color: colors.secondary, width: 1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: TextField(
-        controller: controller,
-        obscureText: obscureText,
-        readOnly: readOnly,
-        onTap: onTap,
-        keyboardType: keyboardType,
-        style: TextStyle(color: textColor, fontSize: 16),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: TextStyle(color: textColor?.withOpacity(0.7), fontSize: 16),
-          floatingLabelStyle:
-              TextStyle(color: colors.primary, fontSize: 14),
-          prefixIcon: icon != null
-              ? Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 12),
-                  child: Icon(icon, color: textColor?.withOpacity(0.7), size: 20),
-                )
-              : null,
-          suffixIcon: trailing,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: colors.primary, width: 2),
-          ),
-          filled: true,
-          fillColor: Colors.transparent,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          hintStyle: TextStyle(color: textColor?.withOpacity(0.4)),
-        ),
+    final colorScheme = Theme.of(context).colorScheme;
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      obscureText: obscureText,
+      style: Theme.of(context).textTheme.bodyLarge,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon:
+            Icon(icon, color: colorScheme.onSurface.withOpacity(0.7), size: 22),
+        suffixIcon: trailing,
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textColor = Theme.of(context).textTheme.bodyLarge?.color;
-
-    return Scaffold(
-      backgroundColor: colors.background,
-      body: Center(
-        child: SingleChildScrollView(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.waves, size: 80, color: colors.primary),
-              const SizedBox(height: 16),
-              Text(
-                "Create Account",
-                style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: textColor),
-              ),
-              const SizedBox(height: 40),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: firstNameController,
-                      label: "First Name",
-                      icon: Icons.person_outline,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: lastNameController,
-                      label: "Last Name",
-                      icon: Icons.person_outline,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-
-              _buildTextField(
-                controller: dobController,
-                label: "Date of Birth",
-                icon: Icons.calendar_today_outlined,
-                readOnly: true,
-                onTap: () => _selectDate(context),
-              ),
-              const SizedBox(height: 20),
-
-              _buildTextField(
-                controller: emailController,
-                label: "Email",
-                icon: Icons.email_outlined,
-                keyboardType: TextInputType.emailAddress,
-              ),
-              const SizedBox(height: 20),
-
-              _buildTextField(
-                controller: passwordController,
-                label: "Password",
-                icon: Icons.lock_outline,
-                obscureText: obscure,
-                trailing: IconButton(
-                  onPressed: () =>
-                      setState(() => obscure = !obscure),
-                  icon: Icon(
-                    obscure ? Icons.visibility_off : Icons.visibility,
-                    color: textColor?.withOpacity(0.7),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              // 🔹 Normal Sign Up button
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: ElevatedButton(
-                  onPressed: isLoading ? null : _signup,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    foregroundColor: colors.onPrimary,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: isLoading
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Text(
-                          "Sign Up",
-                          style: TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // 🔹 Sign Up with Google button
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: ElevatedButton.icon(
-                  onPressed: isLoading ? null : _googleSignUp,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.surface,
-                    foregroundColor: textColor,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  icon: Image.asset(
-                    'assets/images/google_logo.png',
-                    height: 24,
-                  ),
-                  label: const Text(
-                    "Sign Up with Google",
-                    style: TextStyle(fontSize: 16),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 18),
-
-              TextButton(
-                onPressed: () =>
-                    Navigator.pushNamed(context, MyRoutes.loginRoute),
-                child: Text(
-                  "Already have an account? Login",
-                  style: TextStyle(color: textColor?.withOpacity(0.7)),
-                ),
-              ),
-            ],
-          ),
+  Widget _buildSocialButton({required Widget child, VoidCallback? onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.shade300),
         ),
+        child: child,
       ),
     );
   }
